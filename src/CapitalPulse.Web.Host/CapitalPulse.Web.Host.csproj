@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CapitalPulse.Web.Host</RootNamespace>
+    <!-- Host TINH toi thieu cho VS1.4 (04 Sec 20.13): phuc vu CapitalPulse.Web (street.html), /config va /golden (tests/golden). KHONG tham chieu Sim/Infrastructure,
+         KHONG co logic nghiep vu, KHONG co API ghi. Chi de mo street.html qua http (ES module khong chay duoc tu file://) va de chay street-selftest.html bang Edge headless. -->
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://capitalpulse.local/schema/street.schema.json",
+  "title": "CAPITAL PULSE 3D - Street layout v1 (04_technical_architecture_spec.md Sec 20.11, VS1.2)",
+  "description": "Cau truc va mien gia tri cua *.street.json. Kiem tra NGU NGHIA (do thi lien thong, id duy nhat, doorNode toi duoc tu Spawn*, sum(hourPpm)=1.000.000, lich mo cua khong chong lan, Little) do StreetLayout.Create (Domain) thuc hien -- schema nay la hop dong cau truc cho editor/CI. Moi so la SO NGUYEN (khong float).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "streetId", "regionRef", "nameKey", "simSegment", "presentationWindow", "limits", "nodes", "edges", "lots", "storefronts", "pedestrianFlow"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "streetId": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "regionRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["regionId", "adminBoundaryVersion"],
+      "properties": {
+        "regionId": { "type": "integer", "minimum": 0 },
+        "adminBoundaryVersion": { "type": "string", "minLength": 1 }
+      }
+    },
+    "nameKey": { "type": "string", "minLength": 1 },
+    "simSegment": { "$ref": "#/$defs/segment" },
+    "presentationWindow": { "$ref": "#/$defs/segment" },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["maxSimulatedAgents", "softSimulatedAgents", "maxRenderedAgents"],
+      "properties": {
+        "maxSimulatedAgents": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "softSimulatedAgents": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "maxRenderedAgents": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "nodes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "xCm", "yCm", "tag"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "xCm": { "type": "integer" },
+          "yCm": { "type": "integer" },
+          "tag": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["a", "b", "lenCm", "kind"],
+        "properties": {
+          "a": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "b": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "lenCm": { "type": "integer", "minimum": 1 },
+          "kind": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }
+        }
+      }
+    },
+    "lots": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "orderIndex", "frontageCm", "areaSqmTenth", "kind"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "orderIndex": { "type": "integer", "minimum": 0 },
+          "frontageCm": { "type": "integer", "minimum": 1 },
+          "areaSqmTenth": { "type": "integer", "minimum": 1 },
+          "kind": { "enum": ["PlayerStore", "NpcStore", "Vacant"] }
+        }
+      }
+    },
+    "storefronts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "lotId", "doorNode", "fnbFormat", "seats", "orderStations", "openingHours"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "lotId": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "doorNode": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "fnbFormat": { "type": "string", "minLength": 1 },
+          "seats": { "type": "integer", "minimum": 1 },
+          "orderStations": { "type": "integer", "minimum": 1 },
+          "openingHours": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["dow", "openMin", "closeMin"],
+              "properties": {
+                "dow": { "type": "string", "pattern": "^(\\*|[0-6])$" },
+                "openMin": { "type": "integer", "minimum": 0, "maximum": 1439 },
+                "closeMin": { "type": "integer", "minimum": 1, "maximum": 2879, "description": "> openMin va <= openMin + 1440; > 1440 = qua nua dem" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestrianFlow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["intentPerDay", "iotaBps", "nuVisBps", "hourPpm", "source"],
+      "properties": {
+        "intentPerDay": { "type": "integer", "minimum": 1, "maximum": 6000 },
+        "iotaBps": { "type": "integer", "minimum": 1500, "maximum": 4500 },
+        "nuVisBps": { "type": "integer", "minimum": 10000, "maximum": 30000 },
+        "hourPpmRef": { "type": "string" },
+        "hourPpm": { "type": "array", "minItems": 24, "maxItems": 24, "items": { "type": "integer", "minimum": 0, "maximum": 1000000 }, "description": "tong dung 1.000.000 (Eco 2.3)" },
+        "source": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "segment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["startXCm", "endXCm"],
+      "properties": { "startXCm": { "type": "integer" }, "endXCm": { "type": "integer" } }
+    }
+  }
+}

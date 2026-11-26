@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "_note": "Danh muc su co CANONICAL INC-01..09 (06_doi_chieu_pho_song_dong.md Sec 2.2; 04 Sec 20.7). Khoa on dinh = defCode; 'code' INC-xx la nhan + ma wire. Ban phat hanh VS1: INC-01 bat; INC-04 = BO PHUN LOI (faultInjector) TAT (DEC-147). Thieu approvedLoIds/consequenceKinds/unlockTier => loader ep enabled=false (BR-049). INC-02/03/05..09: VS2+ (chua nap).",
+  "incidents": [
+    {
+      "code": "INC-01", "defCode": "QUEUE_WALKOUT", "scope": "Store", "enabled": true,
+      "approvedLoIds": ["LO-85"], "unlockTier": "U1", "moscow": "Must", "vs": "VS1",
+      "trigger": { "kind": "Derived", "pattern": { "metric": "walkoutsInWindow", "windowMin": 10, "min": 3 } },
+      "responseWindowTicks": 30, "defaultResponse": "DO_NOTHING",
+      "responses": [
+        { "code": "ADD_STAFF", "effects": [ { "kind": "KitchenSlotsDelta", "value": 1 } ], "costRef": "L4_PayrollExpenseVariable" },
+        { "code": "VOUCHER", "effects": [], "costRef": "L2_SalesDiscount" },
+        { "code": "DO_NOTHING", "effects": [] }
+      ],
+      "consequenceKinds": ["CmLoss", "Journal"]
+    },
+    {
+      "code": "INC-04", "defCode": "SURGE", "scope": "Street", "enabled": false, "faultInjector": true,
+      "approvedLoIds": ["LO-88"], "unlockTier": "U3", "moscow": "Must", "vs": "VS3",
+      "trigger": { "kind": "HazardPpm", "ppmPerTick": 250, "cooldownTicks": 120 },
+      "duration": { "dist": "PERT", "min": 10, "mode": 20, "max": 45 },
+      "responseWindowTicks": 10, "defaultResponse": "DO_NOTHING",
+      "effects": [ { "kind": "ArrivalMultiplierBps", "dist": "PERT", "min": 15000, "mode": 22000, "max": 40000 } ],
+      "responses": [
+        { "code": "HIRE_TEMP", "effects": [ { "kind": "KitchenSlotsDelta", "value": 1 } ], "costRef": "L4_PayrollExpenseVariable" },
+        { "code": "DO_NOTHING", "effects": [] }
+      ],
+      "consequenceKinds": ["CmLoss", "Journal"]
+    }
+  ]
+}

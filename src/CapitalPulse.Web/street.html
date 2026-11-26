@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAPITAL PULSE 3D - Phố sống động (VS1.4, replay)</title>
+  <!--
+    VS1.4 (04_technical_architecture_spec.md Sec 20.13): xem được LẦN ĐẦU, KHÔNG server. Phát lại file replay tests/golden/street/slice1.events.jsonl:
+    1 quán (A6) + khách (primitive) + 1 camera Tổng quan, nội suy theo Sec 20.10, ánh sáng theo clk (11 khóa), HUD giờ + buổi + giờ mở cửa kế tiếp, pause/1x/2x/4x.
+    Cách mở:   dotnet run --project src/CapitalPulse.Web.Host      rồi   http://localhost:5173/street.html
+    (ES module không chạy được từ file://; host tĩnh chỉ phục vụ file, không có logic.)
+    Tham số: ?perf=1 (khung đo)  &t=<tick, vd 970.5> (nhảy tới)  &paused=1  &speed=1|2|4  &replay=<url .events.jsonl>
+    VS1.5: thêm replay có sự cố INC-01:  ?replay=/golden/street/inc01.events.jsonl  (không làm gì)   |   ?replay=/golden/street/inc01_staff.events.jsonl  (gọi thêm nhân viên lúc 16:16)
+           gợi ý: &t=975 &speed=2 (INC-01 khởi động 16:10 = tick 970, hết cửa sổ 30 tick lúc 16:40 = tick 1000, kết thúc 16:46 = tick 1006).
+    Three.js ghim 0.169.0 + SRI (importmap integrity).
+  -->
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="street/street.css" />
+  <script type="importmap">
+    {
+      "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" },
+      "integrity": { "https://unpkg.com/three@0.169.0/build/three.module.js": "sha384-qOubuRxWZ0I7rXTjcuhcKNHKvPM7q0ztN8/82sJnxnyKS0OXTeB5FsIcysc2T9EY" }
+    }
+  </script>
+</head>
+<body class="street">
+  <canvas id="view" aria-label="Cảnh phố 3D (chế độ Tổng quan)"></canvas>
+
+  <div id="hud" class="hud" role="region" aria-label="Đồng hồ game">
+    <div class="hud-row">
+      <span id="hudTime" class="hud-time">--:--</span>
+      <span id="hudPeriod" class="hud-period">--</span>
+      <span class="hud-speed" role="group" aria-label="Tốc độ">
+        <button id="btnPause" aria-pressed="false" title="Tạm dừng (Space)">‖</button>
+        <button id="btn1x" aria-pressed="true" title="1x (phím 1)">1x</button>
+        <button id="btn2x" aria-pressed="false" title="2x (phím 2)">2x</button>
+        <button id="btn4x" aria-pressed="false" title="4x (phím 4)">4x</button>
+      </span>
+    </div>
+    <div id="hudBar" class="hud-bar" aria-hidden="true">
+      <span class="seg" data-p="0" style="width:25%">SÁNG</span><span class="seg" data-p="1" style="width:12.5%">TRƯA</span><span class="seg" data-p="2" style="width:16.7%">CHIỀU</span><span class="seg" data-p="3" style="width:45.8%">TỐI</span>
+      <i id="hudBarMark" class="mark"></i>
+    </div>
+    <div class="hud-row small">
+      <span id="hudNext"></span>
+      <span id="pauseLabel" class="pause-label" hidden>TẠM DỪNG (replay)</span>
+    </div>
+  </div>
+
+  <div id="shopBadge" class="shop-badge" aria-live="polite"></div>
+
+  <!-- VS1.5 (Designer 02 Sec 5.2): sự cố INC-01 "Hàng dài & khách bỏ về". Ghim tam giác "!" --neg trên biển quán + cung đếm ngược responseWindowTicks (30 tick);
+       thẻ "pull": CHỈ tên + biểu tượng + đếm ngược; số tác động (khách đã bỏ, điểm nghẽn) CHỈ hiện khi người chơi chạm thẻ/ghim. Hiện khi Sim phát IncidentStarted (client không tự suy). -->
+  <button id="incPin" class="inc-pin" type="button" hidden aria-label="Sự cố — chạm để xem tác động">
+    <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
+      <circle class="track" cx="24" cy="24" r="20" />
+      <circle id="incArc" class="arc" cx="24" cy="24" r="20" transform="rotate(-90 24 24)" />
+      <path class="tri" d="M24 11 L37 34 H11 Z" />
+      <path class="bang" d="M22.6 18.5 H25.4 L25 28 H23 Z M22.8 29.8 H25.2 V32.2 H22.8 Z" />
+    </svg>
+  </button>
+  <div id="incCard" class="inc-card" hidden role="button" tabindex="0" aria-expanded="false">
+    <div class="inc-title"><span class="inc-icon" aria-hidden="true">▲</span> <b id="incName"></b></div>
+    <div id="incCount" class="inc-count"></div>
+    <div id="incImpact" class="inc-impact" hidden>Khách đã bỏ về từ lúc cờ bật: <b id="incWalk">0</b> · Điểm nghẽn: <span id="incBn"></span><br />Tiền mất (CM): chưa ghi sổ — Ledger nối ở VS1.7</div>
+    <div id="incHint" class="inc-hint">Chạm để xem tác động</div>
+  </div>
+  <div id="incToast" class="inc-toast" hidden role="status"></div>
+
+  <div class="legend" aria-label="Chú giải vòng cảm xúc">
+    <span><i style="background:var(--warn)"></i>chờ</span>
+    <span><i style="background:var(--blue)"></i>đang trả tiền</span>
+    <span><i style="background:var(--pos)"></i>hài lòng</span>
+    <span><i style="background:var(--neg)"></i>bỏ đi</span>
+  </div>
+
+  <nav class="replays" aria-label="Chọn replay">
+    <a href="street.html" data-r="slice1">Lát cắt 16:00 (VS1.4)</a>
+    <a href="street.html?replay=/golden/street/inc01.events.jsonl" data-r="inc01">INC-01: không làm gì</a>
+    <a href="street.html?replay=/golden/street/inc01_staff.events.jsonl" data-r="inc01_staff">INC-01: gọi thêm nhân viên</a>
+  </nav>
+
+  <div id="status" class="status">Đang nạp replay...</div>
+  <div id="perf" class="perf" hidden></div>
+  <button id="btnRestart" class="restart" title="Phát lại từ đầu">Phát lại</button>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { start } from './street/view/app.js';
+    start(THREE).catch((e) => console.error(e));
+  </script>
+</body>
+</html>

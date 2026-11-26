@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CapitalPulse.Infrastructure\CapitalPulse.Infrastructure.csproj" />
+    <ProjectReference Include="..\CapitalPulse.Presentation.Shared\CapitalPulse.Presentation.Shared.csproj" />
+    <!-- [VS1.4] Host tinh toi thieu (CapitalPulse.Web.Host) de chay street-selftest.html / street.html trong Edge headless (StreetViewerBrowserTests). Khong chua logic. -->
+    <ProjectReference Include="..\CapitalPulse.Web.Host\CapitalPulse.Web.Host.csproj" />
+    <!-- [MOI, lan "Infrastructure wiring"] Tham chieu toi project TEST khac (CapitalPulse.Sim.Tests)
+         CHI de tai dung HotPotInputs()/StreetSnackInputs() (vi du so Sec 17.3 da duoc MarginBasedCalculatorTests
+         kiem chung) cho PostgresLedgerPersistenceIntegrationTests, tranh chep lai so lieu kinh te
+         o 2 noi (xem comment "public" moi cua 2 ham do). KHONG phai pattern production, chi dung cho
+         chia se fixture giua 2 project test. -->
+    <ProjectReference Include="..\CapitalPulse.Sim.Tests\CapitalPulse.Sim.Tests.csproj" />
+  </ItemGroup>
+
+</Project>

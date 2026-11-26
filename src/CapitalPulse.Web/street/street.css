@@ -1,0 +1,61 @@
+/* street.html - bo cuc HUD/overlay (VS1.4). Mau CHI dung 4 token (--pos/--warn/--neg/--blue, dinh nghia trong styles.css o body.street) + trung tinh.
+   Ten buoi dung chu trang trung tinh, KHONG dung 4 token (Designer 02 Sec 8A.8). */
+html, body.street { height: 100%; margin: 0; overflow: hidden; background: #141A22; }
+body.street { font-family: "Segoe UI", Arial, sans-serif; color: #E7EDF3; }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+
+.hud { position: fixed; top: 12px; left: 12px; min-width: 330px; padding: 10px 14px; background: rgba(20, 26, 34, 0.75); border: 1px solid #2d3947; border-radius: 6px; }
+.hud-row { display: flex; align-items: baseline; gap: 12px; }
+.hud-row.small { font-size: 0.85rem; color: #C5CED8; margin-top: 6px; justify-content: space-between; }
+.hud-time { font-family: "JetBrains Mono", Consolas, monospace; font-size: 2rem; letter-spacing: 1px; }
+.hud-period { font-weight: 700; letter-spacing: 2px; color: #E7EDF3; }
+.hud-speed { margin-left: auto; display: inline-flex; gap: 4px; }
+body.street button { width: auto; font-weight: normal; }
+.hud-speed button, .restart { background: #1b232c; color: #E7EDF3; border: 1px solid #3a4756; border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 0.9rem; }
+.hud-speed button[aria-pressed="true"] { background: #E7EDF3; color: #141A22; }
+.hud-speed button:focus-visible, .restart:focus-visible { outline: 2px solid #E7EDF3; outline-offset: 2px; }
+.hud-bar { position: relative; display: flex; height: 16px; margin-top: 8px; border-radius: 3px; overflow: hidden; font-size: 0.6rem; line-height: 16px; text-align: center; background: #2d3947; }
+.hud-bar .seg { opacity: 0.5; background: #3a4756; border-right: 1px solid #141A22; white-space: nowrap; overflow: hidden; }
+.hud-bar .seg.on { opacity: 1; background: #5a6a7c; }
+.hud-bar .mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #FFFFFF; box-shadow: 0 0 4px #fff; }
+.pause-label { font-weight: 700; color: #E7EDF3; }
+
+.shop-badge { position: fixed; left: 0; top: 0; pointer-events: none; padding: 3px 9px; font-size: 0.8rem; background: rgba(20, 26, 34, 0.82); border: 2px solid var(--blue); border-radius: 12px; white-space: nowrap; will-change: transform; }
+.shop-badge.closed { border-color: #8A8F9A; color: #C5CED8; }
+
+.legend { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 12px; padding: 6px 10px; font-size: 0.8rem; background: rgba(20, 26, 34, 0.75); border-radius: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+
+.status { position: fixed; right: 12px; bottom: 12px; max-width: 55vw; padding: 6px 10px; font-size: 0.8rem; background: rgba(20, 26, 34, 0.75); border-radius: 6px; color: #C5CED8; }
+.status.error { color: #fff; background: rgba(160, 30, 30, 0.9); }
+.perf { position: fixed; right: 12px; top: 12px; padding: 4px 8px; font: 0.8rem Consolas, monospace; background: rgba(0, 0, 0, 0.7); color: #E7EDF3; border-radius: 4px; }
+.restart { position: fixed; right: 12px; top: 48px; }
+.perf:not([hidden]) ~ .restart { top: 48px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---- VS1.5: su co INC-01 (Designer 02 Sec 5.2) -- ghim tam giac "!" --neg + cung dem nguoc; the "pull": ten + dem nguoc, so tac dong CHI khi cham ---- */
+.inc-pin { position: fixed; left: 0; top: 0; z-index: 4; padding: 0; background: transparent; border: 0; cursor: pointer; will-change: transform; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+.inc-pin svg { display: block; }
+.inc-pin .track { fill: rgba(20, 26, 34, 0.82); stroke: #3a4756; stroke-width: 4; }
+.inc-pin .arc { fill: none; stroke: var(--neg); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
+.inc-pin .tri { fill: var(--neg); }
+.inc-pin .bang { fill: #141A22; }
+.inc-pin:not(.over) { animation: incBlink 0.8s ease-in-out infinite; }   /* ~1,25 Hz (<= 2 Hz, Designer 5) */
+.inc-pin.severe .tri { fill: #FF8A8A; }
+.inc-pin.over .arc { stroke: #8A8F9A; }
+.inc-pin:focus-visible, .inc-card:focus-visible { outline: 2px solid #E7EDF3; outline-offset: 2px; }
+@keyframes incBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.inc-card { position: fixed; left: 12px; top: 148px; z-index: 4; width: 330px; box-sizing: border-box; padding: 8px 12px; background: rgba(20, 26, 34, 0.88); border: 1px solid var(--neg); border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+.inc-title { display: flex; gap: 8px; align-items: center; }
+.inc-icon { color: var(--neg); }
+.inc-count { color: #C5CED8; margin-top: 4px; }
+.inc-impact { margin-top: 6px; padding-top: 6px; border-top: 1px solid #3a4756; line-height: 1.4; }
+.inc-hint { margin-top: 4px; font-size: 0.75rem; color: #8A8F9A; }
+.inc-toast { position: fixed; left: 12px; top: 148px; z-index: 4; padding: 6px 12px; background: rgba(20, 26, 34, 0.88); border: 1px solid #3a4756; border-radius: 6px; font-size: 0.85rem; color: #C5CED8; }
+
+.replays { position: fixed; left: 12px; bottom: 52px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 70vw; font-size: 0.8rem; }
+.replays a { padding: 3px 9px; color: #E7EDF3; text-decoration: none; background: rgba(20, 26, 34, 0.75); border: 1px solid #3a4756; border-radius: 4px; }
+.replays a[aria-current="page"] { background: #E7EDF3; color: #141A22; }
+.replays a:focus-visible { outline: 2px solid #E7EDF3; outline-offset: 2px; }

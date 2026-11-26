@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "startMinutes": [300, 660, 840, 1080],
+  "transitionHalfWindowMinutes": 30
+}

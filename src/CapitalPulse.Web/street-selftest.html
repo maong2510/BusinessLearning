@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>street-selftest (dang chay...)</title>
+  <!-- Tu kiem JS cho VS1.4 (04 Sec 20.8.5, 20.13): doc CUNG golden voi C# (/golden/street/*.jsonl) va chay trong trinh duyet - khong can Node.
+       Mo qua host tinh:  dotnet run --project src/CapitalPulse.Web.Host   roi   http://localhost:5173/street-selftest.html
+       Ket qua: phan tu pre#out va thuoc tinh body[data-result] = PASS hoac FAIL (Edge headless --dump-dom doc duoc). -->
+  <link rel="stylesheet" href="styles.css" />
+  <style>body { font-family: Consolas, monospace; padding: 1rem; } pre { white-space: pre-wrap; }</style>
+</head>
+<body class="street">
+  <h1>street-selftest</h1>
+  <pre id="out">dang chay...</pre>
+  <script type="module">
+    import { runAll } from './street/test/selftest.js';
+    runAll(document.getElementById('out')).catch((e) => {
+      document.getElementById('out').textContent = 'LOI: ' + e + '\n' + (e && e.stack || '');
+      document.body.dataset.result = 'FAIL';
+    });
+  </script>
+</body>
+</html>

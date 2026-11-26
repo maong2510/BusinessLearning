@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital Pulse 3D -- Web Client (toi thieu)</title>
+  <!--
+    [Brief #08/DEC-098..101 bo sung] Web client TOI THIEU -- goi CapitalPulse.Gateway (HTTP REST
+    THAT), hien thi 1 canh 3D don gian bang Three.js (qua CDN, KHONG npm/build tooling, dung dung
+    yeu cau nhiem vu). KHONG tu tinh CM/doanh thu o day (R2, 04_technical_architecture_spec.md
+    Sec 2.3) -- moi so lieu hien thi deu la JSON THAT doc tu Gateway/Postgres. Xem README.md trong
+    thu muc nay de biet cach chay + mo tai lieu.
+  -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Three.js qua CDN (importmap, ES module) -- KHONG npm/webpack/vite, dung 1 file .html mo truc
+       tiep (qua static server, xem README.md ve han che file://). -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <h1>CAPITAL PULSE 3D <span class="subtitle">-- Web Client (toi thieu, Brief #08)</span></h1>
+    <p class="gateway-status" id="gatewayStatus">Dang ket noi Gateway...</p>
+  </header>
+
+  <main>
+    <section class="panel panel-controls">
+      <h2>1. Chon cong ty</h2>
+      <select id="companySelect"></select>
+      <p id="companyInfo" class="muted"></p>
+
+      <h2>2. Nhap don hang hom nay</h2>
+      <form id="advanceForm">
+        <label>
+          So don hom nay
+          <input type="number" id="totalOrders" min="0" value="20" required />
+        </label>
+        <label>
+          % don Giao hang (Delivery)
+          <input type="number" id="deliveryPercent" min="0" max="100" value="40" required />
+        </label>
+        <label>
+          % don Mang di (Takeaway)
+          <input type="number" id="takeawayPercent" min="0" max="100" value="10" required />
+        </label>
+        <button type="submit" id="advanceButton">Chay 1 ngay</button>
+      </form>
+      <ul id="adjustmentMessages" class="adjustment-messages"></ul>
+    </section>
+
+    <section class="panel panel-scene">
+      <h2>3. Canh 3D (quay bep + don hang theo kenh)</h2>
+      <div id="sceneContainer"></div>
+      <p class="legend">
+        <span class="swatch dinein"></span> Dine-in &nbsp;
+        <span class="swatch takeaway"></span> Takeaway &nbsp;
+        <span class="swatch delivery"></span> Delivery &nbsp;&nbsp;
+        Quay bep: <span class="swatch counter-ok"></span> Omega=0
+        <span class="swatch counter-warn"></span> Omega&gt;0
+        <span class="swatch counter-bad"></span> Omega&gt;50%
+      </p>
+    </section>
+
+    <section class="panel panel-report">
+      <h2>4. Ket qua ngay vua chay (doc THAT tu Postgres qua Gateway)</h2>
+      <div id="reportOutput" class="muted">Chua chay ngay nao.</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Gateway API: <code id="gatewayUrlLabel"></code> --
+      Xem <code>README.md</code> cung thu muc de biet cach chay va ro rang han che "chua tu mat
+      thay render 3D" (khong co browser GUI o moi truong tao trang nay).
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

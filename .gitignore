@@ -1,0 +1,10 @@
+# .NET build artifacts (CapitalPulse.Sim / CapitalPulse.Sim.Tests)
+[Bb]in/
+[Oo]bj/
+*.user
+.vs/
+
+# Local secrets / connection strings -- KHONG commit
+src/.env.local
+*.local.json
+appsettings.*.local.json

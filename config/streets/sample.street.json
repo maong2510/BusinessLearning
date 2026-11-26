@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "streetId": 1,
+  "regionRef": { "regionId": 1, "adminBoundaryVersion": "vs1-fixture" },
+  "nameKey": "street.sample.name",
+  "simSegment": { "startXCm": 0, "endXCm": 20000 },
+  "presentationWindow": { "startXCm": 7000, "endXCm": 13000 },
+  "limits": { "maxSimulatedAgents": 128, "softSimulatedAgents": 96, "maxRenderedAgents": 30 },
+  "nodes": [
+    { "id": 0, "xCm": 0,     "yCm": 0,   "tag": "SpawnWest" },
+    { "id": 1, "xCm": 7000,  "yCm": 0,   "tag": "WindowWest" },
+    { "id": 2, "xCm": 9750,  "yCm": 0,   "tag": "Walk" },
+    { "id": 3, "xCm": 9750,  "yCm": 150, "tag": "Door" },
+    { "id": 4, "xCm": 13000, "yCm": 0,   "tag": "WindowEast" },
+    { "id": 5, "xCm": 20000, "yCm": 0,   "tag": "SpawnEast" }
+  ],
+  "edges": [
+    { "a": 0, "b": 1, "lenCm": 7000, "kind": "Sidewalk" },
+    { "a": 1, "b": 2, "lenCm": 2750, "kind": "Sidewalk" },
+    { "a": 2, "b": 3, "lenCm": 150,  "kind": "Door" },
+    { "a": 2, "b": 4, "lenCm": 3250, "kind": "Sidewalk" },
+    { "a": 4, "b": 5, "lenCm": 7000, "kind": "Sidewalk" }
+  ],
+  "lots": [
+    { "id": 1, "orderIndex": 4, "frontageCm": 500, "areaSqmTenth": 600, "kind": "Vacant" },
+    { "id": 2, "orderIndex": 5, "frontageCm": 500, "areaSqmTenth": 600, "kind": "PlayerStore" },
+    { "id": 3, "orderIndex": 6, "frontageCm": 500, "areaSqmTenth": 600, "kind": "Vacant" }
+  ],
+  "storefronts": [
+    {
+      "id": 1, "lotId": 2, "doorNode": 3, "fnbFormat": "Beverage", "seats": 24, "orderStations": 1,
+      "openingHours": [ { "dow": "*", "openMin": 360, "closeMin": 1320 } ]
+    }
+  ],
+  "pedestrianFlow": {
+    "intentPerDay": 360,
+    "iotaBps": 3000,
+    "nuVisBps": 10000,
+    "hourPpmRef": "h.universityDistrict",
+    "hourPpm": [2000, 1000, 0, 0, 0, 2000, 10000, 35000, 50000, 45000, 40000, 55000,
+                65000, 50000, 60000, 90000, 95000, 80000, 70000, 75000, 75000, 55000, 35000, 10000],
+    "source": "Eco 01 s18.8.7 fixture VS1 (Khu DH, thu Tu, n_region=4 => I=360) [GIA DINH]; h(hour) Eco 2.3"
+  }
+}

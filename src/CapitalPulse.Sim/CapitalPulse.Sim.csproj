@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- LangVersion: khong ep cung, de SDK tu chon default (C# 14 voi .NET 10 SDK 11.0.100) -->
+    <!-- R1 (04_technical_architecture_spec.md Sec 2.3): Simulation Core khong duoc tham chieu
+         UnityEngine duoi bat ky hinh thuc nao. Khong co PackageReference/ProjectReference nao
+         toi Unity trong file nay. Day la hang rao dau tien; hang rao thu hai la Roslyn analyzer
+         CP-series, chua lam o lan nay, xem src/README.md. -->
+    <RootNamespace>CapitalPulse.Sim</RootNamespace>
+  </PropertyGroup>
+
+</Project>

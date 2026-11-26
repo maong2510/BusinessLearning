@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Presentation layer (04_technical_architecture_spec.md Sec 19, DEC-091): console demo THAT
+         (khong co Unity client o giai doan nay), goi vao Application (SimulationKernel/LedgerSystem)
+         va Infrastructure (PostgresMigrationRunner/PostgresLedgerStore), KHONG tu chua/tinh lai cong
+         thuc kinh te (xem Program.cs + DemoCompanyProfiles.cs: moi so lieu dau vao (gia/ty le) chi la
+         DU LIEU vi du da cong bo o 01_economic_model_spec.md Sec 17.3, KHONG phai cong thuc moi). -->
+    <RootNamespace>CapitalPulse.Demo</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CapitalPulse.Sim\CapitalPulse.Sim.csproj" />
+    <ProjectReference Include="..\CapitalPulse.Infrastructure\CapitalPulse.Infrastructure.csproj" />
+    <!-- [Brief #08/DEC-101 bo sung] CompanyRuntime/DemoCompanyProfiles/DailyChannelReportReader/
+         DemoEnvLoader/OrderChannelAllocator da CHUYEN sang day, dung chung voi CapitalPulse.Gateway.
+         Xem CapitalPulse.Presentation.Shared/*.cs. -->
+    <ProjectReference Include="..\CapitalPulse.Presentation.Shared\CapitalPulse.Presentation.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

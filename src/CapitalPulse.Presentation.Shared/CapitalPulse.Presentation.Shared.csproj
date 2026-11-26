@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Dependency Rule 4 lop (04_technical_architecture_spec.md Sec 19, DEC-091): day la lop
+         PRESENTATION dung chung (DEC-101 bo sung, Brief #08), gom cau hinh cong ty demo + orchestrator
+         chay 1 ngay game + doc bao cao, dung CHUNG giua CapitalPulse.Demo (console) VA
+         CapitalPulse.Gateway (ASP.NET Core API cho web client), tranh trung lap code dieu phoi
+         (CompanyRuntime) giua 2 Presentation. Project nay KHONG tu tinh CM/doanh thu, chi dieu phoi
+         goi vao CapitalPulse.Sim (Application) va CapitalPulse.Infrastructure (Postgres adapter). -->
+    <RootNamespace>CapitalPulse.Presentation.Shared</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Dung CHUNG phien ban voi CapitalPulse.Infrastructure/CapitalPulse.Demo, chi dung cho TRUY VAN
+         DOC (bao cao cuoi ngay, xem DailyChannelReportReader.cs), KHONG ghi truc tiep xuong Postgres. -->
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CapitalPulse.Sim\CapitalPulse.Sim.csproj" />
+    <ProjectReference Include="..\CapitalPulse.Infrastructure\CapitalPulse.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

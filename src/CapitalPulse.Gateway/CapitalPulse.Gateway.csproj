@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Dependency Rule 4 lop (04_technical_architecture_spec.md Sec 19, DEC-091; Brief #08/DEC-101
+         bo sung): day la PRESENTATION layer (Gateway API cho web client), KHONG chua logic nghiep vu.
+         Chi dieu phoi goi vao Application (SimulationKernel/LedgerSystem, qua CompanyRuntime cua
+         CapitalPulse.Presentation.Shared) va Infrastructure (PostgresMigrationRunner/PostgresLedgerStore).
+         KHONG tu tinh CM/doanh thu o day (vi pham R2, Sec 2.3), moi so lieu tra ve API deu doc THAT
+         tu Postgres qua DailyChannelReportReader/KitchenCapacityCalculator da co san. -->
+    <RootNamespace>CapitalPulse.Gateway</RootNamespace>
+    <!-- InternalsVisibleTo khong can thiet: Gateway.Tests goi qua HTTP thuc (WebApplicationFactory),
+         khong can doc internal type. -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CapitalPulse.Sim\CapitalPulse.Sim.csproj" />
+    <ProjectReference Include="..\CapitalPulse.Infrastructure\CapitalPulse.Infrastructure.csproj" />
+    <ProjectReference Include="..\CapitalPulse.Presentation.Shared\CapitalPulse.Presentation.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

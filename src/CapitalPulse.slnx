@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="CapitalPulse.Sim.Tests/CapitalPulse.Sim.Tests.csproj" />
+  <Project Path="CapitalPulse.Sim/CapitalPulse.Sim.csproj" />
+  <Project Path="CapitalPulse.Infrastructure/CapitalPulse.Infrastructure.csproj" />
+  <Project Path="CapitalPulse.Infrastructure.Tests/CapitalPulse.Infrastructure.Tests.csproj" />
+  <Project Path="CapitalPulse.Demo/CapitalPulse.Demo.csproj" />
+  <Project Path="CapitalPulse.Demo.Tests/CapitalPulse.Demo.Tests.csproj" />
+  <Project Path="CapitalPulse.Presentation.Shared/CapitalPulse.Presentation.Shared.csproj" />
+  <Project Path="CapitalPulse.Gateway/CapitalPulse.Gateway.csproj" />
+  <Project Path="CapitalPulse.Web.Host/CapitalPulse.Web.Host.csproj" />
+  <Project Path="CapitalPulse.Gateway.Tests/CapitalPulse.Gateway.Tests.csproj" />
+</Solution>

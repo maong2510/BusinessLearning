@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- [NANG CAP lan "Infrastructure wiring"] Dong bo DUNG phien ban voi CapitalPulse.Infrastructure.Tests,
+         vi project do gio ProjectReference THEM toi project nay (tai dung HotPotInputs()/
+         StreetSnackInputs()); 2 phien ban xunit.runner.visualstudio KHAC NHAU (2.5.3 so voi 3.1.4) bi
+         copy CUNG luc vao output cua Infrastructure.Tests, khien `dotnet test` phat hien 2 adapter
+         va CHAY TRUNG LAP toan bo test 2 lan (da quan sat thuc te: "Total tests: 24" thay vi 12 cho
+         Infrastructure.Tests). Dong bo ve CUNG 1 phien ban loai bo han doi adapter nay. -->
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CapitalPulse.Sim\CapitalPulse.Sim.csproj" />
+  </ItemGroup>
+
+</Project>

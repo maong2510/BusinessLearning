@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Dependency Rule 4 lop (04_technical_architecture_spec.md Sec 19, DEC-091): Infrastructure
+         DUOC PHEP reference CapitalPulse.Sim (Domain+Application) de implement adapter cu the
+         (Postgres). Sim KHONG duoc reference nguoc lai project nay, xem CapitalPulse.Sim.csproj:
+         khong co ProjectReference nao toi Infrastructure. -->
+    <RootNamespace>CapitalPulse.Sim.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Npgsql thuan (driver Postgres), KHONG dung EF Core o giai doan nay: tang 1 (ledger_event/
+         journal_entry/journal_line) la append-only, schema co PARTITION BY RANGE + nhieu CHECK
+         constraint can kiem soat SQL chinh xac tung dong, EF Core migration DSL se che mat cac
+         chi tiet nay. Phuong an B: chuyen sang Dapper/EF Core cho tang 2 "Projection"/doc du lieu
+         sau nay khi co nhieu truy van linh hoat hon, xem src/README.md. -->
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CapitalPulse.Sim\CapitalPulse.Sim.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Migration SQL phai co mat canh file .dll luc runtime de PostgresMigrationRunner doc duoc
+         (ca khi chay tu dotnet test, thu muc bin/Debug/net10.0 cua Infrastructure.Tests). -->
+    <None Include="Migrations\*.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
